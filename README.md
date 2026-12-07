@@ -11,6 +11,9 @@ Animaciones para terminal hechas con caracteres de sombreado. Ningún cuadro con
 | `tunnel` | túnel en perspectiva |
 | `starfield` | estrellas viajando hacia la cámara |
 | `helix` | doble hélice girando |
+| `rain` | lluvia de caracteres cayendo |
+| `life` | autómata celular de Conway |
+| `spiral` | brazos espirales girando |
 
 ## Capturas
 
@@ -19,7 +22,8 @@ Animaciones para terminal hechas con caracteres de sombreado. Ningún cuadro con
 | ![donut](python/donut.gif) | ![fire](python/fire.gif) |
 | ![cube](python/cube.gif) | ![plasma](python/plasma.gif) |
 | ![tunnel](python/tunnel.gif) | ![starfield](python/starfield.gif) |
-| ![helix](python/helix.gif) | |
+| ![helix](python/helix.gif) | ![rain](python/rain.gif) |
+| ![life](python/life.gif) | ![spiral](python/spiral.gif) |
 
 Tres implementaciones de la misma galería:
 

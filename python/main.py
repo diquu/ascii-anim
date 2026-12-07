@@ -4,7 +4,10 @@ import cube
 import donut
 import fire
 import helix
+import life
 import plasma
+import rain
+import spiral
 import starfield
 import tunnel
 from engine import play
@@ -17,6 +20,9 @@ ANIMATIONS = {
     "tunnel": tunnel.frames,
     "starfield": starfield.frames,
     "helix": helix.frames,
+    "rain": rain.frames,
+    "life": life.frames,
+    "spiral": spiral.frames,
 }
 
 

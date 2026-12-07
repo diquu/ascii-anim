@@ -19,7 +19,8 @@ def frame(w, h, t):
             lo, hi = (xa, xb) if xa < xb else (xb, xa)
             for x in range(lo + 1, hi):
                 grid[y][x] = shade(0.2, RAMP)
-        for x, z in ((xa, za), (xb, zb)):
+        near, far = ((xa, za), (xb, zb)) if za >= zb else ((xb, zb), (xa, za))
+        for x, z in (far, near):
             if 0 <= x < w:
                 grid[y][x] = shade(0.5 + z * 0.5, RAMP)
     return render(grid)

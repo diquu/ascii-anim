@@ -7,6 +7,7 @@
 #include <memory>
 #include <string>
 #include <string_view>
+#include <utility>
 #include <vector>
 
 namespace {
@@ -312,13 +313,19 @@ public:
                 s[1] = rng_.next() * 2.0 - 1.0;
                 s[2] = 1.0;
             }
-            const int sx = static_cast<int>(w_ / 2.0 + s[0] / s[2] * w_ * 0.28);
-            const int sy = static_cast<int>(h_ / 2.0 + s[1] / s[2] * h_ * 0.28);
-            if (sx < 0 || sy < 0 || sx >= w_ || sy >= h_) continue;
-            const size_t idx = static_cast<size_t>(sy) * w_ + sx;
-            if (s[2] < depth[idx]) {
-                canvas.set(sx, sy, shade(std::pow(1.0 - s[2], 0.6), " .:-=+*#%@"));
-                depth[idx] = s[2];
+            for (int trail = 0; trail < 3; ++trail) {
+                const double zz = s[2] + trail * 0.03;
+                if (zz <= 0.0) continue;
+                const int sx = static_cast<int>(w_ / 2.0 + s[0] / zz * w_ * 0.28);
+                const int sy = static_cast<int>(h_ / 2.0 + s[1] / zz * h_ * 0.28);
+                if (sx < 0 || sy < 0 || sx >= w_ || sy >= h_) continue;
+                const size_t idx = static_cast<size_t>(sy) * w_ + sx;
+                if (zz < depth[idx]) {
+                    const double brightness =
+                        std::max(0.0, std::pow(std::max(0.0, 1.0 - zz), 0.6) - trail * 0.18);
+                    canvas.set(sx, sy, shade(brightness, " .:-=+*#%@"));
+                    depth[idx] = zz;
+                }
             }
         }
         return canvas.str();
@@ -351,8 +358,153 @@ public:
                 const int hi = std::max(xa, xb);
                 for (int x = lo + 1; x < hi; ++x) canvas.set(x, y, shade(0.2, " .:-=+*#%@"));
             }
-            canvas.set(xa, y, shade(0.5 + za * 0.5, " .:-=+*#%@"));
-            canvas.set(xb, y, shade(0.5 + zb * 0.5, " .:-=+*#%@"));
+            const auto near_far = za >= zb ? std::pair<int, double>{xa, za} : std::pair<int, double>{xb, zb};
+            const auto far_near = za >= zb ? std::pair<int, double>{xb, zb} : std::pair<int, double>{xa, za};
+            for (const auto& strand : {far_near, near_far}) {
+                canvas.set(strand.first, y, shade(0.5 + strand.second * 0.5, " .:-=+*#%@"));
+            }
+        }
+        return canvas.str();
+    }
+
+private:
+    int w_;
+    int h_;
+    double t_ = 0.0;
+};
+
+class Rain : public Animation {
+public:
+    Rain(int w, int h) : w_(w), h_(h), heat_(static_cast<size_t>(w) * h, 0.0) {
+        for (int x = 0; x < w_; ++x) {
+            head_.push_back(rng_.next() * h_ - h_);
+            speed_.push_back(8.0 + rng_.next() * 12.0);
+        }
+    }
+
+    std::string frame(double dt) override {
+        acc_ += dt;
+        while (acc_ >= kStep) {
+            step(kStep);
+            acc_ -= kStep;
+        }
+        return draw();
+    }
+
+private:
+    static constexpr double kStep = 1.0 / 30.0;
+    int w_;
+    int h_;
+    std::vector<double> heat_;
+    std::vector<double> head_;
+    std::vector<double> speed_;
+    double acc_ = 0.0;
+    Rng rng_;
+
+    void step(double dt) {
+        for (int x = 0; x < w_; ++x) {
+            for (int y = 0; y < h_; ++y) {
+                heat_[static_cast<size_t>(y) * w_ + x] *= 0.94;
+            }
+            head_[x] += speed_[x] * dt;
+            const double y = head_[x];
+            if (y >= 0.0 && y < h_) {
+                heat_[static_cast<size_t>(y) * w_ + x] = 1.0;
+            }
+            if (y > h_ + 6.0) {
+                head_[x] = rng_.next() * 16.0 - 20.0;
+                speed_[x] = 8.0 + rng_.next() * 12.0;
+            }
+        }
+    }
+
+    std::string draw() const {
+        Canvas canvas(w_, h_);
+        for (int y = 0; y < h_; ++y) {
+            for (int x = 0; x < w_; ++x) {
+                canvas.set(x, y, shade(heat_[static_cast<size_t>(y) * w_ + x], " .:-=+*#%@"));
+            }
+        }
+        return canvas.str();
+    }
+};
+
+class Life : public Animation {
+public:
+    Life(int w, int h) : w_(w), h_(h), cells_(static_cast<size_t>(w) * h) { seed(); }
+
+    std::string frame(double dt) override {
+        acc_ += dt;
+        while (acc_ >= kStep) {
+            step();
+            acc_ -= kStep;
+        }
+        Canvas canvas(w_, h_);
+        for (int y = 0; y < h_; ++y) {
+            for (int x = 0; x < w_; ++x) {
+                if (cells_[static_cast<size_t>(y) * w_ + x]) canvas.set(x, y, '@');
+            }
+        }
+        return canvas.str();
+    }
+
+private:
+    static constexpr double kStep = 1.0 / 12.0;
+    int w_;
+    int h_;
+    std::vector<bool> cells_;
+    double acc_ = 0.0;
+    Rng rng_;
+
+    void seed() {
+        for (size_t i = 0; i < cells_.size(); ++i) cells_[i] = rng_.next() < 0.28;
+    }
+
+    void step() {
+        std::vector<bool> next(cells_.size(), false);
+        int total = 0;
+        for (int y = 0; y < h_; ++y) {
+            for (int x = 0; x < w_; ++x) {
+                int neighbours = 0;
+                for (int dy = -1; dy <= 1; ++dy) {
+                    for (int dx = -1; dx <= 1; ++dx) {
+                        if (dx == 0 && dy == 0) continue;
+                        const int nx = (x + dx + w_) % w_;
+                        const int ny = (y + dy + h_) % h_;
+                        if (cells_[static_cast<size_t>(ny) * w_ + nx]) ++neighbours;
+                    }
+                }
+                const bool alive = cells_[static_cast<size_t>(y) * w_ + x];
+                if (neighbours == 3 || (alive && neighbours == 2)) {
+                    next[static_cast<size_t>(y) * w_ + x] = true;
+                    ++total;
+                }
+            }
+        }
+        cells_ = std::move(next);
+        if (total < w_ * h_ / 25) seed();
+    }
+};
+
+class Spiral : public Animation {
+public:
+    Spiral(int w, int h) : w_(w), h_(h) {}
+
+    std::string frame(double dt) override {
+        t_ += dt;
+        const double cx = w_ / 2.0;
+        const double cy = h_ / 2.0;
+        Canvas canvas(w_, h_);
+        for (int y = 0; y < h_; ++y) {
+            const double dy = (y - cy) * 2.0;
+            for (int x = 0; x < w_; ++x) {
+                const double dx = x - cx;
+                const double r = std::hypot(dx, dy);
+                const double angle = std::atan2(dy, dx);
+                const double v = std::sin(r * 0.45 - angle * 2.0 - t_ * 3.0);
+                const double fade = std::max(0.0, 1.0 - r / (h_ * 1.2));
+                canvas.set(x, y, shade((v + 1.0) / 2.0 * fade, " .,-~:;=!*#$@"));
+            }
         }
         return canvas.str();
     }
@@ -372,12 +524,15 @@ std::unique_ptr<Animation> make_animation(const std::string& name, int w, int h)
     if (name == "tunnel") return std::make_unique<Tunnel>(w, h);
     if (name == "starfield") return std::make_unique<Starfield>(w, h);
     if (name == "helix") return std::make_unique<Helix>(w, h);
+    if (name == "rain") return std::make_unique<Rain>(w, h);
+    if (name == "life") return std::make_unique<Life>(w, h);
+    if (name == "spiral") return std::make_unique<Spiral>(w, h);
     return std::make_unique<Donut>(w, h);
 }
 
 const std::vector<std::string>& animation_names() {
     static const std::vector<std::string> names = {
-        "donut", "fire", "cube", "plasma", "tunnel", "starfield", "helix",
+        "donut", "fire", "cube", "plasma", "tunnel", "starfield", "helix", "rain", "life", "spiral",
     };
     return names;
 }

@@ -3,8 +3,11 @@ mod cube;
 mod donut;
 mod fire;
 mod helix;
+mod life;
 mod plasma;
+mod rain;
 mod rng;
+mod spiral;
 mod starfield;
 mod tunnel;
 
@@ -17,7 +20,9 @@ use canvas::Animation;
 
 const CLEAR: &str = "\x1b[2J";
 const HOME: &str = "\x1b[H";
-const NAMES: [&str; 7] = ["donut", "fire", "cube", "plasma", "tunnel", "starfield", "helix"];
+const NAMES: [&str; 10] = [
+    "donut", "fire", "cube", "plasma", "tunnel", "starfield", "helix", "rain", "life", "spiral",
+];
 
 fn term_size() -> (usize, usize) {
     let w = env::var("COLUMNS")
@@ -73,6 +78,9 @@ fn main() {
         "tunnel" => Box::new(tunnel::Tunnel::new(w, h)),
         "starfield" => Box::new(starfield::Starfield::new(w, h)),
         "helix" => Box::new(helix::Helix::new(w, h)),
+        "rain" => Box::new(rain::Rain::new(w, h)),
+        "life" => Box::new(life::Life::new(w, h)),
+        "spiral" => Box::new(spiral::Spiral::new(w, h)),
         _ => Box::new(donut::Donut::new(w, h)),
     };
 

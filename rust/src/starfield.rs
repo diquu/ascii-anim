@@ -40,13 +40,22 @@ impl Animation for Starfield {
                 star[2] = 1.0;
             }
             let (x, y, z) = (star[0], star[1], star[2]);
-            let sx = (w as f64 / 2.0 + x / z * w as f64 * 0.28) as i64;
-            let sy = (h as f64 / 2.0 + y / z * h as f64 * 0.28) as i64;
-            if sx >= 0 && sy >= 0 && (sx as usize) < w && (sy as usize) < h {
+            for trail in 0..3 {
+                let zz = z + trail as f64 * 0.03;
+                if zz <= 0.0 {
+                    continue;
+                }
+                let sx = (w as f64 / 2.0 + x / zz * w as f64 * 0.28) as i64;
+                let sy = (h as f64 / 2.0 + y / zz * h as f64 * 0.28) as i64;
+                if sx < 0 || sy < 0 || (sx as usize) >= w || (sy as usize) >= h {
+                    continue;
+                }
                 let idx = sy as usize * w + sx as usize;
-                if z < depth[idx] {
-                    canvas.set(sx, sy, shade((1.0 - z).powf(0.6), RAMP));
-                    depth[idx] = z;
+                if zz < depth[idx] {
+                    let brightness =
+                        ((1.0 - zz).max(0.0).powf(0.6) - trail as f64 * 0.18).max(0.0);
+                    canvas.set(sx, sy, shade(brightness, RAMP));
+                    depth[idx] = zz;
                 }
             }
         }

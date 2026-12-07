@@ -36,8 +36,14 @@ impl Animation for Helix {
                     canvas.set(x, y as i64, shade(0.2, RAMP));
                 }
             }
-            canvas.set(xa, y as i64, shade(0.5 + za * 0.5, RAMP));
-            canvas.set(xb, y as i64, shade(0.5 + zb * 0.5, RAMP));
+            let (near, far) = if za >= zb {
+                ((xa, za), (xb, zb))
+            } else {
+                ((xb, zb), (xa, za))
+            };
+            for (x, z) in [far, near] {
+                canvas.set(x, y as i64, shade(0.5 + z * 0.5, RAMP));
+            }
         }
         canvas.render()
     }

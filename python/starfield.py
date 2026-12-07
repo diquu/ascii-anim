@@ -26,11 +26,17 @@ class Starfield:
                 star[1] = random.uniform(-1, 1)
                 star[2] = 1.0
             x, y, z = star
-            sx = int(w / 2 + x / z * w * 0.28)
-            sy = int(h / 2 + y / z * h * 0.28)
-            if 0 <= sx < w and 0 <= sy < h and z < depth[sy][sx]:
-                grid[sy][sx] = shade((1.0 - z) ** 0.6, RAMP)
-                depth[sy][sx] = z
+            for trail in range(3):
+                zz = z + trail * 0.03
+                if zz <= 0.0:
+                    continue
+                sx = int(w / 2 + x / zz * w * 0.28)
+                sy = int(h / 2 + y / zz * h * 0.28)
+                if not (0 <= sx < w and 0 <= sy < h and zz < depth[sy][sx]):
+                    continue
+                brightness = max(0.0, max(0.0, 1.0 - zz) ** 0.6 - trail * 0.18)
+                grid[sy][sx] = shade(brightness, RAMP)
+                depth[sy][sx] = zz
         return render(grid)
 
 
