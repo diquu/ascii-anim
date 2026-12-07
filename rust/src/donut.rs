@@ -23,8 +23,8 @@ impl Animation for Donut {
         let (w, h) = (self.w, self.h);
         let mut canvas = Canvas::new(w, h);
         let mut depth = vec![0.0f64; w * h];
-        let (sin_a, cos_a) = (t * 1.2).sin_cos();
-        let (sin_b, cos_b) = (t * 0.8).sin_cos();
+        let (sin_a, cos_a) = t.sin_cos();
+        let (sin_b, cos_b) = t.sin_cos();
         let (lx, ly, lz) = (-0.45, 0.65, -0.62);
 
         let mut theta = 0.0;

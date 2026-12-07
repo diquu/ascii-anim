@@ -69,7 +69,7 @@ impl Animation for Cube {
         }
 
         let (sin_a, cos_a) = t.sin_cos();
-        let (sin_b, cos_b) = (t * 0.7).sin_cos();
+        let (sin_b, cos_b) = t.sin_cos();
         let mut projected = [(0.0f64, 0.0f64, 0.0f64); 8];
         for (i, (x, y, z)) in CORNERS.iter().enumerate() {
             let y1 = y * cos_a - z * sin_a;

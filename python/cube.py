@@ -31,7 +31,7 @@ class Cube:
                 row[x] *= fade
 
         ca, sa = math.cos(t), math.sin(t)
-        cb, sb = math.cos(t * 0.7), math.sin(t * 0.7)
+        cb, sb = math.cos(t), math.sin(t)
         projected = []
         for x, y, z in CORNERS:
             y1 = y * ca - z * sa

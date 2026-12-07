@@ -12,9 +12,9 @@ def frame(w, h, t):
         for x in range(w):
             v = (
                 math.sin(x * 0.12 + t)
-                + math.sin(y * 0.2 - t * 1.3)
-                + math.sin((x + y) * 0.09 + t * 0.7)
-                + math.sin(math.hypot(x - cx, (y - cy) * 2) * 0.15 - t * 1.1)
+                + math.sin(y * 0.2 - t * 2.0)
+                + math.sin((x + y) * 0.09 + t)
+                + math.sin(math.hypot(x - cx, (y - cy) * 2) * 0.15 - t)
             )
             grid[y][x] = shade((v + 4.0) / 8.0, RAMP)
     return render(grid)

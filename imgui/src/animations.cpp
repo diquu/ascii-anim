@@ -69,8 +69,8 @@ public:
 
     std::string frame(double dt) override {
         t_ += dt;
-        const double a = t_ * 1.2;
-        const double b = t_ * 0.8;
+        const double a = t_;
+        const double b = t_;
         const double sin_a = std::sin(a), cos_a = std::cos(a);
         const double sin_b = std::sin(b), cos_b = std::cos(b);
         const double lx = -0.45, ly = 0.65, lz = -0.62;
@@ -173,7 +173,7 @@ public:
         for (double& g : glow_) g *= fade;
 
         const double sin_a = std::sin(t_), cos_a = std::cos(t_);
-        const double sin_b = std::sin(t_ * 0.7), cos_b = std::cos(t_ * 0.7);
+        const double sin_b = std::sin(t_), cos_b = std::cos(t_);
         std::array<std::array<double, 3>, 8> p{};
         for (size_t i = 0; i < kCorners.size(); ++i) {
             const auto& c = kCorners[i];
@@ -245,9 +245,9 @@ public:
         for (int y = 0; y < h_; ++y) {
             for (int x = 0; x < w_; ++x) {
                 const double v = std::sin(x * 0.12 + t_) +
-                                 std::sin(y * 0.2 - t_ * 1.3) +
-                                 std::sin((x + y) * 0.09 + t_ * 0.7) +
-                                 std::sin(std::hypot(x - cx, (y - cy) * 2.0) * 0.15 - t_ * 1.1);
+                                 std::sin(y * 0.2 - t_ * 2.0) +
+                                 std::sin((x + y) * 0.09 + t_) +
+                                 std::sin(std::hypot(x - cx, (y - cy) * 2.0) * 0.15 - t_);
                 canvas.set(x, y, shade((v + 4.0) / 8.0, " .,-~:;=!*#$@"));
             }
         }

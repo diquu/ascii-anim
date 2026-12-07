@@ -8,8 +8,8 @@ RAMP = ".,-~:;=!*#$@"
 def frame(w, h, t):
     grid = blank(w, h)
     depth = [[0.0] * w for _ in range(h)]
-    a = t * 1.2
-    b = t * 0.8
+    a = t * 1.0
+    b = t * 1.0
     sin_a, cos_a = math.sin(a), math.cos(a)
     sin_b, cos_b = math.sin(b), math.cos(b)
     lx, ly, lz = -0.45, 0.65, -0.62
