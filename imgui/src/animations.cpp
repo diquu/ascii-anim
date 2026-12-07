@@ -49,6 +49,29 @@ char shade(double value, std::string_view ramp) {
     return ramp[std::min(i, last)];
 }
 
+void add_glow(std::vector<double>& glow, int w, int x, int y, double value) {
+    if (x >= 0 && y >= 0 && x < w && y < static_cast<int>(glow.size()) / w) {
+        double& g = glow[static_cast<size_t>(y) * w + x];
+        g = std::min(1.0, g + value);
+    }
+}
+
+void draw_line(std::vector<double>& glow, int w, double x0, double y0, double z0,
+               double x1, double y1, double z1) {
+    const int steps = static_cast<int>(std::max(std::abs(x1 - x0), std::abs(y1 - y0))) + 1;
+    for (int i = 0; i <= steps; ++i) {
+        const double u = static_cast<double>(i) / steps;
+        add_glow(glow, w,
+                 static_cast<int>(x0 + (x1 - x0) * u),
+                 static_cast<int>(y0 + (y1 - y0) * u),
+                 0.3 + z0 + (z1 - z0) * u);
+    }
+}
+
+void fade_glow(std::vector<double>& glow, double factor) {
+    for (double& g : glow) g *= factor;
+}
+
 class Rng {
 public:
     double next() {
@@ -171,7 +194,7 @@ public:
     std::string frame(double dt) override {
         t_ += dt;
         const double fade = std::pow(0.8, dt * 24.0);
-        for (double& g : glow_) g *= fade;
+        fade_glow(glow_, fade);
 
         const double sin_a = std::sin(t_), cos_a = std::cos(t_);
         const double sin_b = std::sin(t_), cos_b = std::cos(t_);
@@ -189,9 +212,9 @@ public:
         for (const auto& e : kEdges) {
             const auto& a = p[e[0]];
             const auto& b = p[e[1]];
-            line(a[0], a[1], a[2], b[0], b[1], b[2]);
+            draw_line(glow_, w_, a[0], a[1], a[2], b[0], b[1], b[2]);
         }
-        for (const auto& v : p) add(static_cast<int>(v[0]), static_cast<int>(v[1]), 1.0);
+        for (const auto& v : p) add_glow(glow_, w_, static_cast<int>(v[0]), static_cast<int>(v[1]), 1.0);
 
         Canvas canvas(w_, h_);
         for (int y = 0; y < h_; ++y) {
@@ -216,23 +239,6 @@ private:
     int h_;
     std::vector<double> glow_;
     double t_ = 0.0;
-
-    void line(double x0, double y0, double z0, double x1, double y1, double z1) {
-        const int steps = static_cast<int>(std::max(std::abs(x1 - x0), std::abs(y1 - y0))) + 1;
-        for (int i = 0; i <= steps; ++i) {
-            const double u = static_cast<double>(i) / steps;
-            add(static_cast<int>(x0 + (x1 - x0) * u),
-                static_cast<int>(y0 + (y1 - y0) * u),
-                0.3 + z0 + (z1 - z0) * u);
-        }
-    }
-
-    void add(int x, int y, double value) {
-        if (x >= 0 && y >= 0 && x < w_ && y < h_) {
-            double& g = glow_[static_cast<size_t>(y) * w_ + x];
-            g = std::min(1.0, g + value);
-        }
-    }
 };
 
 class Plasma : public Animation {
@@ -515,6 +521,186 @@ private:
     double t_ = 0.0;
 };
 
+class Tesseract : public Animation {
+public:
+    Tesseract(int w, int h) : w_(w), h_(h), glow_(static_cast<size_t>(w) * h, 0.0) {
+        for (double x : {-1.0, 1.0}) {
+            for (double y : {-1.0, 1.0}) {
+                for (double z : {-1.0, 1.0}) {
+                    for (double w4 : {-1.0, 1.0}) vertices_.push_back({x, y, z, w4});
+                }
+            }
+        }
+        for (size_t i = 0; i < vertices_.size(); ++i) {
+            for (size_t j = i + 1; j < vertices_.size(); ++j) {
+                int diff = 0;
+                for (int k = 0; k < 4; ++k) diff += vertices_[i][k] != vertices_[j][k];
+                if (diff == 1) edges_.push_back({i, j});
+            }
+        }
+    }
+
+    std::string frame(double dt) override {
+        t_ += dt;
+        fade_glow(glow_, std::pow(0.8, dt * 24.0));
+        const double ca = std::cos(t_), sa = std::sin(t_);
+        const double cb = std::cos(t_ * 2.0), sb = std::sin(t_ * 2.0);
+        std::array<std::array<double, 3>, 16> p{};
+        for (size_t i = 0; i < vertices_.size(); ++i) {
+            const auto& v = vertices_[i];
+            const double x1 = v[0] * ca - v[3] * sa;
+            const double w1 = v[0] * sa + v[3] * ca;
+            const double y1 = v[1] * cb - v[2] * sb;
+            const double z1 = v[1] * sb + v[2] * cb;
+            const double k = 2.5 / (2.5 - w1);
+            const double px = x1 * k, py = y1 * k, pz = z1 * k;
+            const double ooz = 1.0 / (pz + 4.0);
+            p[i] = {w_ / 2.0 + px * ooz * w_ * 0.45, h_ / 2.0 - py * ooz * h_ * 0.75, ooz};
+        }
+        for (const auto& e : edges_) {
+            const auto& a = p[e[0]];
+            const auto& b = p[e[1]];
+            draw_line(glow_, w_, a[0], a[1], a[2], b[0], b[1], b[2]);
+        }
+        for (const auto& v : p) add_glow(glow_, w_, static_cast<int>(v[0]), static_cast<int>(v[1]), 1.0);
+
+        Canvas canvas(w_, h_);
+        for (int y = 0; y < h_; ++y) {
+            for (int x = 0; x < w_; ++x) {
+                canvas.set(x, y, shade(glow_[static_cast<size_t>(y) * w_ + x], " .:-=+*#%@"));
+            }
+        }
+        return canvas.str();
+    }
+
+private:
+    int w_;
+    int h_;
+    std::vector<double> glow_;
+    std::vector<std::array<double, 4>> vertices_;
+    std::vector<std::array<size_t, 2>> edges_;
+    double t_ = 0.0;
+};
+
+class Reaction : public Animation {
+public:
+    Reaction(int w, int h)
+        : w_(w), h_(h), a_(static_cast<size_t>(w) * h, 1.0), b_(static_cast<size_t>(w) * h, 0.0) {
+        Rng rng;
+        const int seeds = std::max(4, w * h / 400);
+        for (int i = 0; i < seeds; ++i) {
+            const int cx = static_cast<int>(rng.next() * w);
+            const int cy = static_cast<int>(rng.next() * h);
+            for (int dy = -2; dy <= 2; ++dy) {
+                for (int dx = -2; dx <= 2; ++dx) {
+                    const int x = (cx + dx + w) % w;
+                    const int y = (cy + dy + h) % h;
+                    b_[static_cast<size_t>(y) * w + x] = 1.0;
+                }
+            }
+        }
+    }
+
+    std::string frame(double dt) override {
+        acc_ += dt;
+        while (acc_ >= kStep) {
+            step();
+            acc_ -= kStep;
+        }
+        Canvas canvas(w_, h_);
+        for (int y = 0; y < h_; ++y) {
+            for (int x = 0; x < w_; ++x) {
+                canvas.set(x, y, shade(b_[static_cast<size_t>(y) * w_ + x] * 2.2, " .:-=+*#%@"));
+            }
+        }
+        return canvas.str();
+    }
+
+private:
+    static constexpr double kStep = 1.0 / 15.0;
+    static constexpr double kFeed = 0.055;
+    static constexpr double kKill = 0.062;
+    int w_;
+    int h_;
+    std::vector<double> a_;
+    std::vector<double> b_;
+    double acc_ = 0.0;
+
+    void step() {
+        std::vector<double> na(a_.size(), 0.0);
+        std::vector<double> nb(b_.size(), 0.0);
+        for (int y = 0; y < h_; ++y) {
+            const int up = (y + h_ - 1) % h_;
+            const int down = (y + 1) % h_;
+            const size_t row = static_cast<size_t>(y) * w_;
+            const size_t up_row = static_cast<size_t>(up) * w_;
+            const size_t down_row = static_cast<size_t>(down) * w_;
+            for (int x = 0; x < w_; ++x) {
+                const int left = (x + w_ - 1) % w_;
+                const int right = (x + 1) % w_;
+                const double av = a_[row + x];
+                const double bv = b_[row + x];
+                const double la = 0.2 * (a_[up_row + x] + a_[down_row + x] + a_[row + left] + a_[row + right]) +
+                                  0.05 * (a_[up_row + left] + a_[up_row + right] + a_[down_row + left] + a_[down_row + right]) - av;
+                const double lb = 0.2 * (b_[up_row + x] + b_[down_row + x] + b_[row + left] + b_[row + right]) +
+                                  0.05 * (b_[up_row + left] + b_[up_row + right] + b_[down_row + left] + b_[down_row + right]) - bv;
+                const double reaction = av * bv * bv;
+                na[row + x] = std::clamp(av + (la - reaction + kFeed * (1.0 - av)), 0.0, 1.0);
+                nb[row + x] = std::clamp(bv + (0.5 * lb + reaction - (kKill + kFeed) * bv), 0.0, 1.0);
+            }
+        }
+        a_ = std::move(na);
+        b_ = std::move(nb);
+    }
+};
+
+class Knot : public Animation {
+public:
+    Knot(int w, int h) : w_(w), h_(h), glow_(static_cast<size_t>(w) * h, 0.0) {}
+
+    std::string frame(double dt) override {
+        t_ += dt;
+        fade_glow(glow_, std::pow(0.8, dt * 24.0));
+        const double ca = std::cos(t_), sa = std::sin(t_);
+        const double cb = std::cos(t_ * 2.0), sb = std::sin(t_ * 2.0);
+        double prev_x = 0.0, prev_y = 0.0, prev_z = 0.0;
+        bool has_prev = false;
+        const int samples = 240;
+        for (int i = 0; i <= samples; ++i) {
+            const double u = static_cast<double>(i) / samples * 2.0 * kPi;
+            const double x = std::sin(u) + 2.0 * std::sin(2.0 * u);
+            const double y = std::cos(u) - 2.0 * std::cos(2.0 * u);
+            const double z = -std::sin(3.0 * u);
+            const double y1 = y * ca - z * sa;
+            const double z1 = y * sa + z * ca;
+            const double x2 = x * cb + z1 * sb;
+            const double z2 = -x * sb + z1 * cb;
+            const double ooz = 1.0 / (z2 * 0.35 + 5.0);
+            const double px = w_ / 2.0 + x2 * ooz * w_ * 0.6;
+            const double py = h_ / 2.0 - y1 * ooz * h_ * 0.75;
+            if (has_prev) draw_line(glow_, w_, prev_x, prev_y, prev_z, px, py, ooz);
+            prev_x = px;
+            prev_y = py;
+            prev_z = ooz;
+            has_prev = true;
+        }
+
+        Canvas canvas(w_, h_);
+        for (int y = 0; y < h_; ++y) {
+            for (int x = 0; x < w_; ++x) {
+                canvas.set(x, y, shade(glow_[static_cast<size_t>(y) * w_ + x], " .:-=+*#%@"));
+            }
+        }
+        return canvas.str();
+    }
+
+private:
+    int w_;
+    int h_;
+    std::vector<double> glow_;
+    double t_ = 0.0;
+};
+
 }  // namespace
 
 std::unique_ptr<Animation> make_animation(const std::string& name, int w, int h) {
@@ -527,12 +713,16 @@ std::unique_ptr<Animation> make_animation(const std::string& name, int w, int h)
     if (name == "rain") return std::make_unique<Rain>(w, h);
     if (name == "life") return std::make_unique<Life>(w, h);
     if (name == "spiral") return std::make_unique<Spiral>(w, h);
+    if (name == "tesseract") return std::make_unique<Tesseract>(w, h);
+    if (name == "reaction") return std::make_unique<Reaction>(w, h);
+    if (name == "knot") return std::make_unique<Knot>(w, h);
     return std::make_unique<Donut>(w, h);
 }
 
 const std::vector<std::string>& animation_names() {
     static const std::vector<std::string> names = {
         "donut", "fire", "cube", "plasma", "tunnel", "starfield", "helix", "rain", "life", "spiral",
+        "tesseract", "reaction", "knot",
     };
     return names;
 }

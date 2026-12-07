@@ -1,6 +1,6 @@
 import math
 
-from engine import blank, play, render, shade
+from engine import add_glow, blank, draw_line, fade_glow, play, render, shade
 
 RAMP = " .:-=+*#%@"
 CORNERS = (
@@ -26,9 +26,7 @@ class Cube:
         t = self.t
         w, h, glow = self.w, self.h, self.glow
         fade = 0.8 ** (dt * 24.0)
-        for row in glow:
-            for x in range(w):
-                row[x] *= fade
+        fade_glow(glow, fade)
 
         ca, sa = math.cos(t), math.sin(t)
         cb, sb = math.cos(t), math.sin(t)
@@ -46,30 +44,16 @@ class Cube:
         for a, b in EDGES:
             x0, y0, z0 = projected[a]
             x1, y1, z1 = projected[b]
-            self._line(x0, y0, z0, x1, y1, z1)
+            draw_line(glow, x0, y0, z0, x1, y1, z1)
 
         for px, py, _ in projected:
-            self._add(int(px), int(py), 1.0)
+            add_glow(glow, int(px), int(py), 1.0)
 
         grid = blank(w, h)
         for y in range(h):
             for x in range(w):
                 grid[y][x] = shade(glow[y][x], RAMP)
         return render(grid)
-
-    def _line(self, x0, y0, z0, x1, y1, z1):
-        steps = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
-        for i in range(steps + 1):
-            u = i / steps
-            self._add(
-                int(x0 + (x1 - x0) * u),
-                int(y0 + (y1 - y0) * u),
-                0.3 + z0 + (z1 - z0) * u,
-            )
-
-    def _add(self, x, y, value):
-        if 0 <= y < self.h and 0 <= x < self.w:
-            self.glow[y][x] = min(1.0, self.glow[y][x] + value)
 
 
 def frames(w, h, dt):

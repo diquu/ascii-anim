@@ -14,6 +14,9 @@ Animaciones para terminal hechas con caracteres de sombreado. Ningún cuadro con
 | `rain` | lluvia de caracteres cayendo |
 | `life` | autómata celular de Conway |
 | `spiral` | brazos espirales girando |
+| `tesseract` | hipercubo 4D girando |
+| `reaction` | reacción-difusión de Gray-Scott |
+| `knot` | nudo trébol 3D girando |
 
 ## Capturas
 
@@ -24,6 +27,8 @@ Animaciones para terminal hechas con caracteres de sombreado. Ningún cuadro con
 | ![tunnel](python/tunnel.gif) | ![starfield](python/starfield.gif) |
 | ![helix](python/helix.gif) | ![rain](python/rain.gif) |
 | ![life](python/life.gif) | ![spiral](python/spiral.gif) |
+| ![tesseract](python/tesseract.gif) | ![reaction](python/reaction.gif) |
+| ![knot](python/knot.gif) | |
 
 Tres implementaciones de la misma galería:
 

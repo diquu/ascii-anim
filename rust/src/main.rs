@@ -3,12 +3,15 @@ mod cube;
 mod donut;
 mod fire;
 mod helix;
+mod knot;
 mod life;
 mod plasma;
 mod rain;
+mod reaction;
 mod rng;
 mod spiral;
 mod starfield;
+mod tesseract;
 mod tunnel;
 
 use std::env;
@@ -20,8 +23,9 @@ use canvas::Animation;
 
 const CLEAR: &str = "\x1b[2J";
 const HOME: &str = "\x1b[H";
-const NAMES: [&str; 10] = [
+const NAMES: [&str; 13] = [
     "donut", "fire", "cube", "plasma", "tunnel", "starfield", "helix", "rain", "life", "spiral",
+    "tesseract", "reaction", "knot",
 ];
 
 fn term_size() -> (usize, usize) {
@@ -81,6 +85,9 @@ fn main() {
         "rain" => Box::new(rain::Rain::new(w, h)),
         "life" => Box::new(life::Life::new(w, h)),
         "spiral" => Box::new(spiral::Spiral::new(w, h)),
+        "tesseract" => Box::new(tesseract::Tesseract::new(w, h)),
+        "reaction" => Box::new(reaction::Reaction::new(w, h)),
+        "knot" => Box::new(knot::Knot::new(w, h)),
         _ => Box::new(donut::Donut::new(w, h)),
     };
 

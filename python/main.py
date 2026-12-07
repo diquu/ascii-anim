@@ -4,11 +4,14 @@ import cube
 import donut
 import fire
 import helix
+import knot
 import life
 import plasma
 import rain
+import reaction
 import spiral
 import starfield
+import tesseract
 import tunnel
 from engine import play
 
@@ -23,6 +26,9 @@ ANIMATIONS = {
     "rain": rain.frames,
     "life": life.frames,
     "spiral": spiral.frames,
+    "tesseract": tesseract.frames,
+    "reaction": reaction.frames,
+    "knot": knot.frames,
 }
 
 

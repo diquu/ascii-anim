@@ -34,6 +34,29 @@ def shade(value, ramp):
     return ramp[max(0, min(len(ramp) - 1, i))]
 
 
+def add_glow(glow, x, y, value):
+    if 0 <= y < len(glow) and 0 <= x < len(glow[0]):
+        glow[y][x] = min(1.0, glow[y][x] + value)
+
+
+def draw_line(glow, x0, y0, z0, x1, y1, z1):
+    steps = int(max(abs(x1 - x0), abs(y1 - y0))) + 1
+    for i in range(steps + 1):
+        u = i / steps
+        add_glow(
+            glow,
+            int(x0 + (x1 - x0) * u),
+            int(y0 + (y1 - y0) * u),
+            0.3 + z0 + (z1 - z0) * u,
+        )
+
+
+def fade_glow(glow, factor):
+    for row in glow:
+        for x in range(len(row)):
+            row[x] *= factor
+
+
 def play(factory, fps=60.0, limit=0):
     w, h = terminal_size()
     dt = 1.0 / fps

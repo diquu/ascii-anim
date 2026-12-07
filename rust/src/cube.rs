@@ -1,4 +1,4 @@
-use crate::canvas::{shade, Animation, Canvas};
+use crate::canvas::{add_glow, draw_line, fade_glow, shade, Animation, Canvas};
 
 const RAMP: &[u8] = b" .:-=+*#%@";
 const CORNERS: [(f64, f64, f64); 8] = [
@@ -37,25 +37,6 @@ impl Cube {
     pub fn new(w: usize, h: usize) -> Self {
         Cube { w, h, glow: vec![0.0; w * h], t: 0.0 }
     }
-
-    fn line(&mut self, x0: f64, y0: f64, z0: f64, x1: f64, y1: f64, z1: f64) {
-        let steps = ((x1 - x0).abs().max((y1 - y0).abs()) as usize) + 1;
-        for i in 0..=steps {
-            let u = i as f64 / steps as f64;
-            self.add(
-                (x0 + (x1 - x0) * u) as i64,
-                (y0 + (y1 - y0) * u) as i64,
-                0.3 + z0 + (z1 - z0) * u,
-            );
-        }
-    }
-
-    fn add(&mut self, x: i64, y: i64, value: f64) {
-        if x >= 0 && y >= 0 && (x as usize) < self.w && (y as usize) < self.h {
-            let idx = y as usize * self.w + x as usize;
-            self.glow[idx] = (self.glow[idx] + value).min(1.0);
-        }
-    }
 }
 
 impl Animation for Cube {
@@ -64,9 +45,7 @@ impl Animation for Cube {
         let t = self.t;
         let (w, h) = (self.w, self.h);
         let fade = 0.8f64.powf(dt * 24.0);
-        for g in self.glow.iter_mut() {
-            *g *= fade;
-        }
+        fade_glow(&mut self.glow, fade);
 
         let (sin_a, cos_a) = t.sin_cos();
         let (sin_b, cos_b) = t.sin_cos();
@@ -87,11 +66,11 @@ impl Animation for Cube {
         for (a, b) in EDGES {
             let (x0, y0, z0) = projected[a];
             let (x1, y1, z1) = projected[b];
-            self.line(x0, y0, z0, x1, y1, z1);
+            draw_line(&mut self.glow, w, x0, y0, z0, x1, y1, z1);
         }
 
         for (px, py, _) in projected {
-            self.add(px as i64, py as i64, 1.0);
+            add_glow(&mut self.glow, w, px as i64, py as i64, 1.0);
         }
 
         let mut canvas = Canvas::new(w, h);
