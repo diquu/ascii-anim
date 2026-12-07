@@ -16,10 +16,10 @@ Animaciones para terminal hechas con caracteres de sombreado. Ningún cuadro con
 
 | | |
 | --- | --- |
-| ![donut](donut.png) | ![fire](fire.png) |
-| ![cube](cube.png) | ![plasma](plasma.png) |
-| ![tunnel](tunnel.png) | ![starfield](starfield.png) |
-| ![helix](helix.png) | |
+| ![donut](python/donut.gif) | ![fire](python/fire.gif) |
+| ![cube](python/cube.gif) | ![plasma](python/plasma.gif) |
+| ![tunnel](python/tunnel.gif) | ![starfield](python/starfield.gif) |
+| ![helix](python/helix.gif) | |
 
 Tres implementaciones de la misma galería:
 
