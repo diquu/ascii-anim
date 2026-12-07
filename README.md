@@ -12,6 +12,15 @@ Animaciones para terminal hechas con caracteres de sombreado. Ningún cuadro con
 | `starfield` | estrellas viajando hacia la cámara |
 | `helix` | doble hélice girando |
 
+## Capturas
+
+| | |
+| --- | --- |
+| ![donut](donut.png) | ![fire](fire.png) |
+| ![cube](cube.png) | ![plasma](plasma.png) |
+| ![tunnel](tunnel.png) | ![starfield](starfield.png) |
+| ![helix](helix.png) | |
+
 Tres implementaciones de la misma galería:
 
 - `python/`: un archivo por animación, entrada `main.py`.
