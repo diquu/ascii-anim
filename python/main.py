@@ -1,4 +1,5 @@
 import argparse
+from pathlib import Path
 
 import cube
 import donut
@@ -32,8 +33,23 @@ ANIMATIONS = {
 }
 
 
+def read_version():
+    try:
+        from importlib.metadata import version
+
+        return version("ascii-anim")
+    except Exception:
+        pass
+    for parent in Path(__file__).resolve().parents:
+        candidate = parent / "VERSION"
+        if candidate.is_file():
+            return candidate.read_text(encoding="utf-8").strip()
+    return "0.1.0"
+
+
 def main():
     parser = argparse.ArgumentParser(description="Terminal ASCII animations")
+    parser.add_argument("--version", action="version", version=read_version())
     parser.add_argument("animation", nargs="?", default="donut", choices=sorted(ANIMATIONS))
     parser.add_argument("--fps", type=float, default=60.0)
     parser.add_argument("--frames", type=int, default=0, help="stop after N frames (0 = forever)")

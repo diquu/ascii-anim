@@ -1,0 +1,37 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ascii-anim"
+version = "0.1.0"
+description = "Terminal ASCII animations in Python, Rust and C++"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+
+[project.scripts]
+ascii-anim = "main:main"
+
+[tool.setuptools]
+package-dir = { "" = "python" }
+py-modules = [
+    "main",
+    "engine",
+    "cube",
+    "donut",
+    "fire",
+    "helix",
+    "knot",
+    "life",
+    "plasma",
+    "rain",
+    "reaction",
+    "spiral",
+    "starfield",
+    "tesseract",
+    "tunnel",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
