@@ -15,7 +15,10 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m compileall -q python
-      - run: python python/main.py donut --frames 2 --fps 60
+      - run: |
+          for name in donut fire cube plasma tunnel starfield helix rain life spiral tesseract reaction knot; do
+            python python/main.py "$name" --frames 1 --fps 60 > /dev/null
+          done
   rust:
     runs-on: ubuntu-latest
     steps:
@@ -25,7 +28,10 @@ jobs:
         run: cargo test --locked
       - working-directory: rust
         run: cargo build --release --locked
-      - run: ./rust/target/release/ascii-anim donut --frames 2
+      - run: |
+          for name in donut fire cube plasma tunnel starfield helix rain life spiral tesseract reaction knot; do
+            ./rust/target/release/ascii-anim "$name" --frames 1 > /dev/null
+          done
   imgui:
     runs-on: windows-latest
     steps:
