@@ -42,4 +42,9 @@ target_include_directories(ascii-imgui PRIVATE
     ${imgui_SOURCE_DIR}/backends
 )
 
-target_link_libraries(ascii-imgui PRIVATE glfw opengl32)
+if(WIN32)
+    target_link_libraries(ascii-imgui PRIVATE glfw opengl32)
+else()
+    find_package(OpenGL REQUIRED)
+    target_link_libraries(ascii-imgui PRIVATE glfw OpenGL::GL)
+endif()
