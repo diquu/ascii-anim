@@ -13,6 +13,7 @@ mod spiral;
 mod starfield;
 mod tesseract;
 mod tunnel;
+mod wave;
 
 use std::env;
 use std::io::{self, Write};
@@ -23,7 +24,7 @@ use canvas::Animation;
 
 const CLEAR: &str = "\x1b[2J";
 const HOME: &str = "\x1b[H";
-const NAMES: [&str; 13] = [
+const NAMES: [&str; 14] = [
     "donut",
     "fire",
     "cube",
@@ -37,6 +38,7 @@ const NAMES: [&str; 13] = [
     "tesseract",
     "reaction",
     "knot",
+    "wave",
 ];
 
 fn term_size() -> (usize, usize) {
@@ -51,16 +53,21 @@ fn term_size() -> (usize, usize) {
     (w.saturating_sub(1).max(20), h.saturating_sub(1).max(8))
 }
 
-fn parse_args(args: &[String]) -> Result<(String, f64, u64), String> {
+fn parse_args(args: &[String]) -> Result<(String, f64, u64, u64), String> {
     let mut name = String::from("donut");
     let mut fps = 60.0f64;
     let mut limit = 0u64;
+    let mut seed = rng::DEFAULT_SEED;
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
             "--fps" => {
                 i += 1;
                 fps = args.get(i).and_then(|v| v.parse().ok()).unwrap_or(fps);
+            }
+            "--seed" => {
+                i += 1;
+                seed = args.get(i).and_then(|v| v.parse().ok()).unwrap_or(seed);
             }
             "--frames" => {
                 i += 1;
@@ -76,12 +83,12 @@ fn parse_args(args: &[String]) -> Result<(String, f64, u64), String> {
     if fps <= 0.0 {
         return Err("--fps must be positive".to_string());
     }
-    Ok((name, fps, limit))
+    Ok((name, fps, limit, seed))
 }
 
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect();
-    let (name, fps, limit) = match parse_args(&args) {
+    let (name, fps, limit, seed) = match parse_args(&args) {
         Ok(v) => v,
         Err(e) => {
             eprintln!("{e}");
@@ -93,19 +100,20 @@ fn main() {
     let frame_time = Duration::from_secs_f64(dt);
 
     let mut animation: Box<dyn Animation> = match name.as_str() {
-        "fire" => Box::new(fire::Fire::new(w, h)),
-        "cube" => Box::new(cube::Cube::new(w, h)),
-        "plasma" => Box::new(plasma::Plasma::new(w, h)),
-        "tunnel" => Box::new(tunnel::Tunnel::new(w, h)),
-        "starfield" => Box::new(starfield::Starfield::new(w, h)),
-        "helix" => Box::new(helix::Helix::new(w, h)),
-        "rain" => Box::new(rain::Rain::new(w, h)),
-        "life" => Box::new(life::Life::new(w, h)),
-        "spiral" => Box::new(spiral::Spiral::new(w, h)),
-        "tesseract" => Box::new(tesseract::Tesseract::new(w, h)),
-        "reaction" => Box::new(reaction::Reaction::new(w, h)),
-        "knot" => Box::new(knot::Knot::new(w, h)),
-        _ => Box::new(donut::Donut::new(w, h)),
+        "fire" => Box::new(fire::Fire::new(w, h, seed)),
+        "cube" => Box::new(cube::Cube::new(w, h, seed)),
+        "plasma" => Box::new(plasma::Plasma::new(w, h, seed)),
+        "tunnel" => Box::new(tunnel::Tunnel::new(w, h, seed)),
+        "starfield" => Box::new(starfield::Starfield::new(w, h, seed)),
+        "helix" => Box::new(helix::Helix::new(w, h, seed)),
+        "rain" => Box::new(rain::Rain::new(w, h, seed)),
+        "life" => Box::new(life::Life::new(w, h, seed)),
+        "spiral" => Box::new(spiral::Spiral::new(w, h, seed)),
+        "tesseract" => Box::new(tesseract::Tesseract::new(w, h, seed)),
+        "reaction" => Box::new(reaction::Reaction::new(w, h, seed)),
+        "knot" => Box::new(knot::Knot::new(w, h, seed)),
+        "wave" => Box::new(wave::Wave::new(w, h, seed)),
+        _ => Box::new(donut::Donut::new(w, h, seed)),
     };
 
     let stdout = io::stdout();
@@ -139,13 +147,16 @@ mod tests {
 
     #[test]
     fn defaults_are_donut_60_unbounded() {
-        assert_eq!(parse_args(&args(&[])).unwrap(), ("donut".into(), 60.0, 0));
+        assert_eq!(
+            parse_args(&args(&[])).unwrap(),
+            ("donut".into(), 60.0, 0, rng::DEFAULT_SEED)
+        );
     }
 
     #[test]
     fn parses_name_fps_and_frames() {
         let got = parse_args(&args(&["fire", "--fps", "30", "--frames", "12"])).unwrap();
-        assert_eq!(got, ("fire".into(), 30.0, 12));
+        assert_eq!(got, ("fire".into(), 30.0, 12, rng::DEFAULT_SEED));
     }
 
     #[test]
@@ -163,6 +174,11 @@ mod tests {
     #[test]
     fn invalid_numbers_keep_the_previous_value() {
         let got = parse_args(&args(&["donut", "--fps", "abc", "--frames", "x"])).unwrap();
-        assert_eq!(got, ("donut".into(), 60.0, 0));
+        assert_eq!(got, ("donut".into(), 60.0, 0, rng::DEFAULT_SEED));
+    }
+    #[test]
+    fn parses_seed() {
+        let got = parse_args(&args(&["donut", "--seed", "42"])).unwrap();
+        assert_eq!(got.3, 42);
     }
 }

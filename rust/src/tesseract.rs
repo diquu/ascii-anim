@@ -12,7 +12,7 @@ pub struct Tesseract {
 }
 
 impl Tesseract {
-    pub fn new(w: usize, h: usize) -> Self {
+    pub fn new(w: usize, h: usize, _seed: u64) -> Self {
         let mut vertices = Vec::with_capacity(16);
         for x in [-1.0, 1.0] {
             for y in [-1.0, 1.0] {

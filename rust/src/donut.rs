@@ -11,7 +11,7 @@ pub struct Donut {
 }
 
 impl Donut {
-    pub fn new(w: usize, h: usize) -> Self {
+    pub fn new(w: usize, h: usize, _seed: u64) -> Self {
         Donut { w, h, t: 0.0 }
     }
 }

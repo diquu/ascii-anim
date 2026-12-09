@@ -9,7 +9,7 @@ pub struct Spiral {
 }
 
 impl Spiral {
-    pub fn new(w: usize, h: usize) -> Self {
+    pub fn new(w: usize, h: usize, _seed: u64) -> Self {
         Spiral { w, h, t: 0.0 }
     }
 }

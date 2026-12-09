@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+- New `wave` animation in Python, Rust and ImGui
+- `--seed` option in Python and Rust, and `scripts/capture.py` to regenerate GIF captures
+- ImGui example builds on Linux as well as Windows
+- Registries for the three implementations are checked against each other in CI
+
 ## 0.1.0
 
 First released version.

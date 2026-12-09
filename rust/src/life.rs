@@ -13,8 +13,8 @@ pub struct Life {
 }
 
 impl Life {
-    pub fn new(w: usize, h: usize) -> Self {
-        let mut rng = Rng::new();
+    pub fn new(w: usize, h: usize, seed: u64) -> Self {
+        let mut rng = Rng::new_seeded(seed);
         let mut cells = vec![false; w * h];
         for cell in cells.iter_mut() {
             *cell = rng.next() < 0.28;

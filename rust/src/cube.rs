@@ -34,7 +34,7 @@ pub struct Cube {
 }
 
 impl Cube {
-    pub fn new(w: usize, h: usize) -> Self {
+    pub fn new(w: usize, h: usize, _seed: u64) -> Self {
         Cube {
             w,
             h,

@@ -11,8 +11,8 @@ pub struct Starfield {
 }
 
 impl Starfield {
-    pub fn new(w: usize, h: usize) -> Self {
-        let mut rng = Rng::new();
+    pub fn new(w: usize, h: usize, seed: u64) -> Self {
+        let mut rng = Rng::new_seeded(seed);
         let count = (w * h / 14).max(60);
         let mut stars = Vec::with_capacity(count);
         for _ in 0..count {

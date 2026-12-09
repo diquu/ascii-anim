@@ -9,7 +9,7 @@ pub struct Tunnel {
 }
 
 impl Tunnel {
-    pub fn new(w: usize, h: usize) -> Self {
+    pub fn new(w: usize, h: usize, _seed: u64) -> Self {
         Tunnel { w, h, t: 0.0 }
     }
 }

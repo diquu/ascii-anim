@@ -20,7 +20,7 @@ fn curve(u: f64) -> (f64, f64, f64) {
 }
 
 impl Knot {
-    pub fn new(w: usize, h: usize) -> Self {
+    pub fn new(w: usize, h: usize, _seed: u64) -> Self {
         Knot {
             w,
             h,

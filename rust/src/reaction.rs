@@ -17,8 +17,8 @@ pub struct Reaction {
 }
 
 impl Reaction {
-    pub fn new(w: usize, h: usize) -> Self {
-        let mut rng = Rng::new();
+    pub fn new(w: usize, h: usize, seed: u64) -> Self {
+        let mut rng = Rng::new_seeded(seed);
         let mut b = vec![0.0; w * h];
         let seeds = (w * h / 400).max(4);
         for _ in 0..seeds {

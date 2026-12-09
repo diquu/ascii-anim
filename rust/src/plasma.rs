@@ -9,7 +9,7 @@ pub struct Plasma {
 }
 
 impl Plasma {
-    pub fn new(w: usize, h: usize) -> Self {
+    pub fn new(w: usize, h: usize, _seed: u64) -> Self {
         Plasma { w, h, t: 0.0 }
     }
 }

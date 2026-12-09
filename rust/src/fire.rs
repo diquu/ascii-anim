@@ -13,13 +13,13 @@ pub struct Fire {
 }
 
 impl Fire {
-    pub fn new(w: usize, h: usize) -> Self {
+    pub fn new(w: usize, h: usize, seed: u64) -> Self {
         Fire {
             w,
             h,
             heat: vec![0.0; w * h],
             acc: 0.0,
-            rng: Rng::new(),
+            rng: Rng::new_seeded(seed),
         }
     }
 

@@ -15,8 +15,8 @@ pub struct Rain {
 }
 
 impl Rain {
-    pub fn new(w: usize, h: usize) -> Self {
-        let mut rng = Rng::new();
+    pub fn new(w: usize, h: usize, seed: u64) -> Self {
+        let mut rng = Rng::new_seeded(seed);
         let mut head = Vec::with_capacity(w);
         let mut speed = Vec::with_capacity(w);
         for _ in 0..w {

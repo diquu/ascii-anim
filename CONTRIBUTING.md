@@ -9,7 +9,7 @@ cargo test --manifest-path rust/Cargo.toml
 cargo build --release --manifest-path rust/Cargo.toml
 ```
 
-The ImGui example needs CMake and Windows (`opengl32`). CI covers that build. Keep a pull request to one change, and paste the commands you ran in its description.
+The ImGui example needs CMake. On Windows it links `opengl32`; on Linux it needs OpenGL and X11 development packages (the CI job lists the apt packages). CI covers both builds. Keep a pull request to one change, and paste the commands you ran in its description.
 
 ## Releasing
 

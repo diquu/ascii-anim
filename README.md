@@ -30,7 +30,7 @@ Animaciones para terminal hechas con caracteres de sombreado. Ningún cuadro con
 | ![helix](assets/helix.gif) | ![rain](assets/rain.gif) |
 | ![life](assets/life.gif) | ![spiral](assets/spiral.gif) |
 | ![tesseract](assets/tesseract.gif) | ![reaction](assets/reaction.gif) |
-| ![knot](assets/knot.gif) | |
+| ![knot](assets/knot.gif) | ![wave](assets/wave.gif) |
 
 Tres implementaciones de la misma galería:
 

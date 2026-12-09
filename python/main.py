@@ -1,4 +1,5 @@
 import argparse
+import random
 from pathlib import Path
 
 import cube
@@ -14,6 +15,7 @@ import spiral
 import starfield
 import tesseract
 import tunnel
+import wave
 from engine import play
 
 ANIMATIONS = {
@@ -30,6 +32,7 @@ ANIMATIONS = {
     "tesseract": tesseract.frames,
     "reaction": reaction.frames,
     "knot": knot.frames,
+    "wave": wave.frames,
 }
 
 
@@ -53,9 +56,12 @@ def main():
     parser.add_argument("animation", nargs="?", default="donut", choices=sorted(ANIMATIONS))
     parser.add_argument("--fps", type=float, default=60.0)
     parser.add_argument("--frames", type=int, default=0, help="stop after N frames (0 = forever)")
+    parser.add_argument("--seed", type=int, default=None, help="seed for animations that use randomness")
     args = parser.parse_args()
     if args.fps <= 0:
         parser.error("--fps must be positive")
+    if args.seed is not None:
+        random.seed(args.seed)
     play(ANIMATIONS[args.animation], args.fps, args.frames)
 
 
