@@ -22,13 +22,13 @@ Animaciones para terminal hechas con caracteres de sombreado. Ningún cuadro con
 
 | | |
 | --- | --- |
-| ![donut](python/donut.gif) | ![fire](python/fire.gif) |
-| ![cube](python/cube.gif) | ![plasma](python/plasma.gif) |
-| ![tunnel](python/tunnel.gif) | ![starfield](python/starfield.gif) |
-| ![helix](python/helix.gif) | ![rain](python/rain.gif) |
-| ![life](python/life.gif) | ![spiral](python/spiral.gif) |
-| ![tesseract](python/tesseract.gif) | ![reaction](python/reaction.gif) |
-| ![knot](python/knot.gif) | |
+| ![donut](assets/donut.gif) | ![fire](assets/fire.gif) |
+| ![cube](assets/cube.gif) | ![plasma](assets/plasma.gif) |
+| ![tunnel](assets/tunnel.gif) | ![starfield](assets/starfield.gif) |
+| ![helix](assets/helix.gif) | ![rain](assets/rain.gif) |
+| ![life](assets/life.gif) | ![spiral](assets/spiral.gif) |
+| ![tesseract](assets/tesseract.gif) | ![reaction](assets/reaction.gif) |
+| ![knot](assets/knot.gif) | |
 
 Tres implementaciones de la misma galería:
 
@@ -75,3 +75,7 @@ Requiere un compilador de C++17 y CMake; las dependencias se descargan solas en 
 - `--frames N`: corta después de N cuadros (útil para grabar o testear).
 
 `Ctrl+C` termina la animación.
+
+## Licencia
+
+MIT. Ver `LICENSE`.
