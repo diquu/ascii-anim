@@ -3,3 +3,6 @@ __pycache__/
 rust/target/
 imgui/build/
 build-imgui/
+
+build/
+*.egg-info/
