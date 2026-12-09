@@ -1,0 +1,130 @@
+name: release
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.v.outputs.version }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: v
+        run: |
+          version="$(cat VERSION)"
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_REF_TYPE" = "tag" ] && [ "${GITHUB_REF_NAME#v}" != "$version" ]; then
+            echo "tag $GITHUB_REF_NAME does not match VERSION $version" >&2
+            exit 1
+          fi
+  rust:
+    needs: version
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64-unknown-linux-gnu
+          - os: windows-latest
+            target: x86_64-pc-windows-msvc
+          - os: macos-latest
+            target: aarch64-apple-darwin
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+      - working-directory: rust
+        run: cargo build --release --locked --target ${{ matrix.target }}
+      - name: Stage tarball
+        if: runner.os != 'Windows'
+        env:
+          VER: ${{ needs.version.outputs.version }}
+          TARGET: ${{ matrix.target }}
+        run: |
+          mkdir dist
+          cp "rust/target/$TARGET/release/ascii-anim" dist/ascii-anim
+          tar -czf "dist/ascii-anim-$VER-$TARGET.tar.gz" -C dist ascii-anim
+          rm dist/ascii-anim
+      - name: Stage zip
+        if: runner.os == 'Windows'
+        env:
+          VER: ${{ needs.version.outputs.version }}
+          TARGET: ${{ matrix.target }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist
+          Copy-Item "rust/target/$env:TARGET/release/ascii-anim.exe" dist/ascii-anim.exe
+          Compress-Archive -Path dist/ascii-anim.exe -DestinationPath "dist/ascii-anim-$env:VER-$env:TARGET.zip"
+          Remove-Item dist/ascii-anim.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ascii-anim-${{ matrix.target }}
+          path: dist/
+  python:
+    needs: version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Stage source zip
+        env:
+          VER: ${{ needs.version.outputs.version }}
+        run: |
+          python3 - <<'PY'
+          import os, zipfile
+          ver = os.environ["VER"]
+          os.makedirs("dist", exist_ok=True)
+          with zipfile.ZipFile(f"dist/ascii-anim-{ver}-python.zip", "w", zipfile.ZIP_DEFLATED) as z:
+              for base in ["python", "tests", "scripts"]:
+                  for root, _, files in os.walk(base):
+                      for f in files:
+                          if "__pycache__" not in root and not f.endswith(".pyc"):
+                              path = os.path.join(root, f)
+                              z.write(path)
+              for f in ["pyproject.toml", "VERSION", "README.md", "LICENSE", "CHANGELOG.md"]:
+                  z.write(f)
+          PY
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ascii-anim-python
+          path: dist/
+  imgui:
+    needs: version
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cmake -S imgui -B build-imgui
+      - run: cmake --build build-imgui --config Release
+      - name: Stage exe zip
+        env:
+          VER: ${{ needs.version.outputs.version }}
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist
+          Copy-Item build-imgui/Release/ascii-imgui.exe dist/ascii-imgui.exe
+          Compress-Archive -Path dist/ascii-imgui.exe -DestinationPath "dist/ascii-imgui-$env:VER-windows-x64.zip"
+          Remove-Item dist/ascii-imgui.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ascii-imgui-windows
+          path: dist/
+  publish:
+    needs: [version, rust, python, imgui]
+    if: startsWith(github.ref, 'refs/tags/')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+          path: dist
+      - name: Checksums
+        working-directory: dist
+        run: sha256sum * > SHA256SUMS.txt
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          generate_release_notes: true
