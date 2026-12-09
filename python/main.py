@@ -15,7 +15,7 @@ import spiral
 import starfield
 import tesseract
 import tunnel
-import wave
+import wave_anim as wave
 from engine import play
 
 ANIMATIONS = {
