@@ -1,5 +1,7 @@
 # ascii-anim
 
+![CI](https://img.shields.io/github/actions/workflow/status/diquu/ascii-anim/ci.yml?branch=main) ![License](https://img.shields.io/github/license/diquu/ascii-anim)
+
 Animaciones para terminal hechas con caracteres de sombreado. Ningún cuadro contiene palabras: todo es dibujo.
 
 | animación | qué se ve |
