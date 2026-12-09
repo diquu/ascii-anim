@@ -36,7 +36,14 @@ impl Tesseract {
                 }
             }
         }
-        Tesseract { w, h, glow: vec![0.0; w * h], vertices, edges, t: 0.0 }
+        Tesseract {
+            w,
+            h,
+            glow: vec![0.0; w * h],
+            vertices,
+            edges,
+            t: 0.0,
+        }
     }
 }
 
@@ -68,7 +75,7 @@ impl Animation for Tesseract {
         for &(a, b) in &self.edges {
             let (x0, y0, z0) = projected[a];
             let (x1, y1, z1) = projected[b];
-            draw_line(&mut self.glow, w, x0, y0, z0, x1, y1, z1);
+            draw_line(&mut self.glow, w, (x0, y0, z0), (x1, y1, z1));
         }
         for &(px, py, _) in &projected {
             add_glow(&mut self.glow, w, px as i64, py as i64, 1.0);

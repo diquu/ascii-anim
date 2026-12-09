@@ -35,7 +35,12 @@ pub struct Cube {
 
 impl Cube {
     pub fn new(w: usize, h: usize) -> Self {
-        Cube { w, h, glow: vec![0.0; w * h], t: 0.0 }
+        Cube {
+            w,
+            h,
+            glow: vec![0.0; w * h],
+            t: 0.0,
+        }
     }
 }
 
@@ -66,7 +71,7 @@ impl Animation for Cube {
         for (a, b) in EDGES {
             let (x0, y0, z0) = projected[a];
             let (x1, y1, z1) = projected[b];
-            draw_line(&mut self.glow, w, x0, y0, z0, x1, y1, z1);
+            draw_line(&mut self.glow, w, (x0, y0, z0), (x1, y1, z1));
         }
 
         for (px, py, _) in projected {

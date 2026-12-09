@@ -10,7 +10,11 @@ pub struct Canvas {
 
 impl Canvas {
     pub fn new(w: usize, h: usize) -> Self {
-        Canvas { w, h, cells: vec![b' '; w * h] }
+        Canvas {
+            w,
+            h,
+            cells: vec![b' '; w * h],
+        }
     }
 
     pub fn set(&mut self, x: i64, y: i64, ch: u8) {
@@ -45,7 +49,9 @@ pub fn add_glow(glow: &mut [f64], w: usize, x: i64, y: i64, value: f64) {
     }
 }
 
-pub fn draw_line(glow: &mut [f64], w: usize, x0: f64, y0: f64, z0: f64, x1: f64, y1: f64, z1: f64) {
+pub fn draw_line(glow: &mut [f64], w: usize, a: (f64, f64, f64), b: (f64, f64, f64)) {
+    let (x0, y0, z0) = a;
+    let (x1, y1, z1) = b;
     let steps = ((x1 - x0).abs().max((y1 - y0).abs()) as usize) + 1;
     for i in 0..=steps {
         let u = i as f64 / steps as f64;
@@ -62,5 +68,57 @@ pub fn draw_line(glow: &mut [f64], w: usize, x0: f64, y0: f64, z0: f64, x1: f64,
 pub fn fade_glow(glow: &mut [f64], factor: f64) {
     for g in glow.iter_mut() {
         *g *= factor;
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn new_canvas_is_blank() {
+        let c = Canvas::new(4, 3);
+        assert_eq!(c.render(), "    \n    \n    ");
+    }
+
+    #[test]
+    fn set_out_of_bounds_is_ignored() {
+        let mut c = Canvas::new(2, 2);
+        c.set(-1, 0, b'x');
+        c.set(0, -1, b'x');
+        c.set(2, 0, b'x');
+        c.set(0, 2, b'x');
+        assert_eq!(c.render(), "  \n  ");
+    }
+
+    #[test]
+    fn set_inside_bounds_writes_the_cell() {
+        let mut c = Canvas::new(3, 2);
+        c.set(1, 1, b'#');
+        assert_eq!(c.render(), "   \n # ");
+    }
+
+    #[test]
+    fn shade_clamps_to_the_ramp_ends() {
+        let ramp = b" .#";
+        assert_eq!(shade(-1.0, ramp), b' ');
+        assert_eq!(shade(2.0, ramp), b'#');
+        assert_eq!(shade(0.5, ramp), b'.');
+    }
+
+    #[test]
+    fn add_glow_caps_at_one_and_ignores_out_of_bounds() {
+        let mut glow = vec![0.9f64; 4];
+        add_glow(&mut glow, 2, 0, 0, 0.5);
+        assert_eq!(glow[0], 1.0);
+        add_glow(&mut glow, 2, -3, 9, 1.0);
+        assert_eq!(glow, vec![1.0, 0.9, 0.9, 0.9]);
+    }
+
+    #[test]
+    fn fade_glow_scales_every_cell() {
+        let mut glow = vec![1.0, 0.5];
+        fade_glow(&mut glow, 0.5);
+        assert_eq!(glow, vec![0.5, 0.25]);
     }
 }

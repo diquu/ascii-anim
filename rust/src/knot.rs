@@ -21,7 +21,12 @@ fn curve(u: f64) -> (f64, f64, f64) {
 
 impl Knot {
     pub fn new(w: usize, h: usize) -> Self {
-        Knot { w, h, glow: vec![0.0; w * h], t: 0.0 }
+        Knot {
+            w,
+            h,
+            glow: vec![0.0; w * h],
+            t: 0.0,
+        }
     }
 }
 
@@ -46,7 +51,7 @@ impl Animation for Knot {
             let px = w as f64 / 2.0 + x2 * ooz * w as f64 * 0.6;
             let py = h as f64 / 2.0 - y1 * ooz * h as f64 * 0.75;
             if let Some((qx, qy, qz)) = prev {
-                draw_line(&mut self.glow, w, qx, qy, qz, px, py, ooz);
+                draw_line(&mut self.glow, w, (qx, qy, qz), (px, py, ooz));
             }
             prev = Some((px, py, ooz));
         }

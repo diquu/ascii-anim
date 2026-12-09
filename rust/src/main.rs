@@ -24,8 +24,19 @@ use canvas::Animation;
 const CLEAR: &str = "\x1b[2J";
 const HOME: &str = "\x1b[H";
 const NAMES: [&str; 13] = [
-    "donut", "fire", "cube", "plasma", "tunnel", "starfield", "helix", "rain", "life", "spiral",
-    "tesseract", "reaction", "knot",
+    "donut",
+    "fire",
+    "cube",
+    "plasma",
+    "tunnel",
+    "starfield",
+    "helix",
+    "rain",
+    "life",
+    "spiral",
+    "tesseract",
+    "reaction",
+    "knot",
 ];
 
 fn term_size() -> (usize, usize) {
@@ -40,12 +51,10 @@ fn term_size() -> (usize, usize) {
     (w.saturating_sub(1).max(20), h.saturating_sub(1).max(8))
 }
 
-fn main() {
+fn parse_args(args: &[String]) -> Result<(String, f64, u64), String> {
     let mut name = String::from("donut");
     let mut fps = 60.0f64;
     let mut limit = 0u64;
-
-    let args: Vec<String> = env::args().skip(1).collect();
     let mut i = 0;
     while i < args.len() {
         match args[i].as_str() {
@@ -61,16 +70,24 @@ fn main() {
         }
         i += 1;
     }
-
     if !NAMES.contains(&name.as_str()) {
-        eprintln!("unknown animation: {name} ({})", NAMES.join(", "));
-        std::process::exit(2);
+        return Err(format!("unknown animation: {name} ({})", NAMES.join(", ")));
     }
     if fps <= 0.0 {
-        eprintln!("--fps must be positive");
-        std::process::exit(2);
+        return Err("--fps must be positive".to_string());
     }
+    Ok((name, fps, limit))
+}
 
+fn main() {
+    let args: Vec<String> = env::args().skip(1).collect();
+    let (name, fps, limit) = match parse_args(&args) {
+        Ok(v) => v,
+        Err(e) => {
+            eprintln!("{e}");
+            std::process::exit(2);
+        }
+    };
     let (w, h) = term_size();
     let dt = 1.0 / fps;
     let frame_time = Duration::from_secs_f64(dt);
@@ -109,5 +126,43 @@ fn main() {
         if elapsed < frame_time {
             thread::sleep(frame_time - elapsed);
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn args(v: &[&str]) -> Vec<String> {
+        v.iter().map(|s| s.to_string()).collect()
+    }
+
+    #[test]
+    fn defaults_are_donut_60_unbounded() {
+        assert_eq!(parse_args(&args(&[])).unwrap(), ("donut".into(), 60.0, 0));
+    }
+
+    #[test]
+    fn parses_name_fps_and_frames() {
+        let got = parse_args(&args(&["fire", "--fps", "30", "--frames", "12"])).unwrap();
+        assert_eq!(got, ("fire".into(), 30.0, 12));
+    }
+
+    #[test]
+    fn unknown_animation_is_an_error() {
+        let err = parse_args(&args(&["nope"])).unwrap_err();
+        assert!(err.starts_with("unknown animation: nope"), "{err}");
+    }
+
+    #[test]
+    fn non_positive_fps_is_an_error() {
+        assert!(parse_args(&args(&["donut", "--fps", "0"])).is_err());
+        assert!(parse_args(&args(&["donut", "--fps", "-2"])).is_err());
+    }
+
+    #[test]
+    fn invalid_numbers_keep_the_previous_value() {
+        let got = parse_args(&args(&["donut", "--fps", "abc", "--frames", "x"])).unwrap();
+        assert_eq!(got, ("donut".into(), 60.0, 0));
     }
 }
