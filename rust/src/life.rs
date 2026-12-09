@@ -19,7 +19,13 @@ impl Life {
         for cell in cells.iter_mut() {
             *cell = rng.next() < 0.28;
         }
-        Life { w, h, cells, acc: 0.0, rng }
+        Life {
+            w,
+            h,
+            cells,
+            acc: 0.0,
+            rng,
+        }
     }
 
     fn seed(&mut self) {

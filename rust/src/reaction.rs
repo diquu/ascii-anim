@@ -32,7 +32,13 @@ impl Reaction {
                 }
             }
         }
-        Reaction { w, h, a: vec![1.0; w * h], b, acc: 0.0 }
+        Reaction {
+            w,
+            h,
+            a: vec![1.0; w * h],
+            b,
+            acc: 0.0,
+        }
     }
 
     fn step(&mut self) {
@@ -89,7 +95,11 @@ impl Animation for Reaction {
         let mut canvas = Canvas::new(self.w, self.h);
         for y in 0..self.h {
             for x in 0..self.w {
-                canvas.set(x as i64, y as i64, shade(self.b[y * self.w + x] * 2.2, RAMP));
+                canvas.set(
+                    x as i64,
+                    y as i64,
+                    shade(self.b[y * self.w + x] * 2.2, RAMP),
+                );
             }
         }
         canvas.render()

@@ -27,8 +27,7 @@ impl Animation for Plasma {
                 let v = (xf * 0.12 + t).sin()
                     + (yf * 0.2 - t * 2.0).sin()
                     + ((xf + yf) * 0.09 + t).sin()
-                    + (((xf - cx).powi(2) + ((yf - cy) * 2.0).powi(2)).sqrt() * 0.15 - t)
-                        .sin();
+                    + (((xf - cx).powi(2) + ((yf - cy) * 2.0).powi(2)).sqrt() * 0.15 - t).sin();
                 canvas.set(x as i64, y as i64, shade((v + 4.0) / 8.0, RAMP));
             }
         }

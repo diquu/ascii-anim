@@ -52,8 +52,7 @@ impl Animation for Starfield {
                 }
                 let idx = sy as usize * w + sx as usize;
                 if zz < depth[idx] {
-                    let brightness =
-                        ((1.0 - zz).max(0.0).powf(0.6) - trail as f64 * 0.18).max(0.0);
+                    let brightness = ((1.0 - zz).max(0.0).powf(0.6) - trail as f64 * 0.18).max(0.0);
                     canvas.set(sx, sy, shade(brightness, RAMP));
                     depth[idx] = zz;
                 }

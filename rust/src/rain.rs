@@ -23,7 +23,15 @@ impl Rain {
             head.push(rng.next() * h as f64 - h as f64);
             speed.push(8.0 + rng.next() * 12.0);
         }
-        Rain { w, h, heat: vec![0.0; w * h], head, speed, acc: 0.0, rng }
+        Rain {
+            w,
+            h,
+            heat: vec![0.0; w * h],
+            head,
+            speed,
+            acc: 0.0,
+            rng,
+        }
     }
 
     fn step(&mut self, dt: f64) {

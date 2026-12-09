@@ -14,7 +14,13 @@ pub struct Fire {
 
 impl Fire {
     pub fn new(w: usize, h: usize) -> Self {
-        Fire { w, h, heat: vec![0.0; w * h], acc: 0.0, rng: Rng::new() }
+        Fire {
+            w,
+            h,
+            heat: vec![0.0; w * h],
+            acc: 0.0,
+            rng: Rng::new(),
+        }
     }
 
     fn step(&mut self) {
